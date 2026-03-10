@@ -1,0 +1,61 @@
+services:
+  app:
+    build:
+      context: ./betalent-api
+      dockerfile: Dockerfile
+    image: betalent-app:v1
+    container_name: betalent_app
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./betalent-api:/var/www/html
+    environment:
+      - DB_CONNECTION=mysql
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_DATABASE=${DB_DATABASE:-betalent}
+      - DB_USERNAME=${DB_USERNAME:-betalent}
+      - DB_PASSWORD=${DB_PASSWORD:-secret}
+      - REDIS_HOST=redis
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_started
+
+  db:
+    image: mysql:8.0
+    container_name: betalent_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE:-betalent}
+      MYSQL_USER: ${DB_USERNAME:-betalent}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-secret}
+      MYSQL_ROOT_PASSWORD: secret
+    ports:
+      - "3306:3306"
+    volumes:
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin" ,"ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  redis:
+    image: redis:alpine
+    container_name: betalent_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redisdata:/data
+
+  gateways-mock:
+    image: matheusprotzen/gateways-mock
+    container_name: betalent_mocks
+    ports:
+      - "3001:3001"
+      - "3002:3002"
+
+volumes:
+  dbdata:
+  redisdata:

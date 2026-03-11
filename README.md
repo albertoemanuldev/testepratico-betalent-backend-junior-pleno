@@ -20,7 +20,7 @@ Bem-vindo à API de gerenciamento de pagamentos construída para o desafio técn
 * Suíte de testes criada no diretório `tests/Feature` abordando Fallback de Gateways via Mocks HTTP (`CheckoutTest`) e ACL (`RoleMiddlewareTest`).
 * Serviço Isolado de Gateways (Design Pattern Strategy+Factory) para escalar a *n* plataformas no futuro.
 * Infraestrutura Completa (App + DB + Redis + Mocks) rodando sob o `docker-compose.yml`.
-
+  
 ---
 
 ## ⚙️ Como Instalar e Rodar o Projeto
